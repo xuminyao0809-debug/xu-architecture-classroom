@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>徐老师的建筑设计课堂</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-locked">
+  <section class="auth-screen" id="authScreen" aria-label="登录注册">
+    <div class="auth-visual">
+      <p class="eyebrow">建筑设计教学平台</p>
+      <h1>徐老师的建筑设计课堂</h1>
+      <div class="auth-preview">
+        <span>教师端</span>
+        <strong>案例管理 · 作业归档 · 评图记录</strong>
+      </div>
+      <div class="auth-preview">
+        <span>学生端</span>
+        <strong>案例收藏 · 作业上传 · AI 自评</strong>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="active" type="button" data-auth-mode="login">登录</button>
+        <button type="button" data-auth-mode="register">注册</button>
+      </div>
+
+      <div class="role-switch" aria-label="选择端口">
+        <button class="active" type="button" data-auth-role="teacher">教师端</button>
+        <button type="button" data-auth-role="student">学生端</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <h2>欢迎回来</h2>
+        <label>
+          <span>账号</span>
+          <input name="account" value="teacher" placeholder="教师可试：teacher，学生可试：student">
+        </label>
+        <label>
+          <span>密码</span>
+          <input name="password" type="password" value="123456" placeholder="演示密码：123456">
+        </label>
+        <button class="primary" type="submit">进入平台</button>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <h2>创建账号</h2>
+        <label>
+          <span>姓名</span>
+          <input name="name" required placeholder="请输入姓名">
+        </label>
+        <label>
+          <span>账号</span>
+          <input name="account" required placeholder="自定义登录账号">
+        </label>
+        <label>
+          <span>密码</span>
+          <input name="password" type="password" required minlength="6" placeholder="至少 6 位">
+        </label>
+        <button class="primary" type="submit">注册并进入</button>
+      </form>
+      <p class="auth-message" id="authMessage"></p>
+    </div>
+  </section>
+
+  <aside class="rail app-shell" aria-label="主导航">
+    <div class="brand-mark">筑</div>
+    <nav>
+      <a href="#cases" class="active" aria-label="案例库">⌂</a>
+      <a href="#studio" aria-label="作业管理">▣</a>
+      <a href="#ai" aria-label="AI分析">✦</a>
+      <a href="#archive" aria-label="档案">≡</a>
+    </nav>
+  </aside>
+
+  <main class="app-shell" id="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">建筑设计教学平台</p>
+        <h1>建筑案例与作业档案库</h1>
+      </div>
+      <div class="top-actions">
+        <label class="search">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="搜索案例、作者、关键词">
+        </label>
+        <button class="primary teacher-only" id="openCaseForm">发布案例</button>
+        <div class="user-pill" id="userPill">
+          <span id="currentRole">教师端</span>
+          <strong id="currentUser">未登录</strong>
+        </div>
+        <button class="secondary" id="logoutButton">退出</button>
+      </div>
+    </header>
+
+    <section class="overview" aria-label="数据概览">
+      <article>
+        <span>案例总数</span>
+        <strong id="caseCount">24</strong>
+      </article>
+      <article>
+        <span>学生参与</span>
+        <strong>86%</strong>
+      </article>
+      <article>
+        <span>本周上传</span>
+        <strong id="uploadCount">18</strong>
+      </article>
+      <article>
+        <span>待评图</span>
+        <strong>12</strong>
+      </article>
+    </section>
+
+    <section class="workspace" id="cases">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Pinterest 式案例墙</p>
+          <h2>按空间类型、策略与课程阶段组织案例</h2>
+        </div>
+        <div class="segmented" role="tablist" aria-label="案例分类">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="校园">校园</button>
+          <button class="chip" data-filter="社区">社区</button>
+          <button class="chip" data-filter="更新">更新</button>
+          <button class="chip" data-filter="小住宅">小住宅</button>
+          <button class="chip" data-filter="公共文化">公共文化</button>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <section class="masonry" id="caseGrid" aria-label="案例卡片"></section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h3>学生参与</h3>
+            <button class="icon-button" id="shufflePrompt" aria-label="换一个问题">↻</button>
+          </div>
+          <div class="prompt-card">
+            <span>讨论题</span>
+            <p id="discussionPrompt">这个案例如何通过剖面组织公共性？请用一张分析图回应。</p>
+          </div>
+          <div class="tag-cloud">
+            <button data-tag="动线">动线</button>
+            <button data-tag="场地回应">场地回应</button>
+            <button data-tag="材料">材料</button>
+            <button data-tag="结构">结构</button>
+            <button data-tag="光环境">光环境</button>
+          </div>
+          <div class="mini-feed" id="studentFeed">
+            <div>
+              <strong>林同学</strong>
+              <span>补充了“开放首层”案例笔记</span>
+            </div>
+            <div>
+              <strong>陈同学</strong>
+              <span>提交了社区中心动线分析图</span>
+            </div>
+            <div>
+              <strong>王同学</strong>
+              <span>收藏 6 个小住宅案例</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="workspace studio" id="studio">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">学生作业管理</p>
+          <h2>一草到正图的连续档案</h2>
+        </div>
+        <button class="secondary" id="openUpload">上传作业</button>
+      </div>
+
+      <div class="studio-layout">
+        <div class="timeline" id="stageTabs">
+          <button class="stage active" data-stage="一草">
+            <span>01</span>
+            <strong>一草</strong>
+            <small>概念与体块</small>
+          </button>
+          <button class="stage" data-stage="二草">
+            <span>02</span>
+            <strong>二草</strong>
+            <small>平面与剖面</small>
+          </button>
+          <button class="stage" data-stage="三草">
+            <span>03</span>
+            <strong>三草</strong>
+            <small>构造与表达</small>
+          </button>
+          <button class="stage" data-stage="正图">
+            <span>04</span>
+            <strong>正图</strong>
+            <small>最终成果</small>
+          </button>
+          <button class="stage" data-stage="模型照片">
+            <span>05</span>
+            <strong>模型照片</strong>
+            <small>实体推敲</small>
+          </button>
+          <button class="stage" data-stage="案例PPT">
+            <span>06</span>
+            <strong>案例PPT</strong>
+            <small>研究汇报</small>
+          </button>
+        </div>
+
+        <div class="submission-board">
+          <div class="board-toolbar">
+            <h3 id="stageTitle">一草提交</h3>
+            <label class="compact-search">
+              <span>筛选</span>
+              <input id="studentSearch" type="search" placeholder="学生姓名">
+            </label>
+          </div>
+          <div class="submissions" id="submissionList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace ai-zone" id="ai">
+      <div class="ai-copy">
+        <p class="eyebrow">AI 辅助分析</p>
+        <h2>把“看不懂案例”和“不会自评”转成可追问的问题</h2>
+      </div>
+      <div class="ai-card">
+        <label>
+          <span>作业阶段</span>
+          <select id="aiStage">
+            <option>一草</option>
+            <option>二草</option>
+            <option>三草</option>
+            <option>正图</option>
+            <option>模型照片</option>
+            <option>案例PPT</option>
+          </select>
+        </label>
+        <label>
+          <span>学生自述</span>
+          <textarea id="aiInput" rows="5" placeholder="例如：我想做一个社区图书馆，但入口、庭院和阅览空间关系还不清楚。"></textarea>
+        </label>
+        <button class="primary" id="runAi">生成分析</button>
+        <div class="ai-result" id="aiResult">
+          <strong>分析结果</strong>
+          <p>选择阶段并填写作业描述后，这里会生成问题清单、案例建议和下一轮修改方向。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace archive" id="archive">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">课程档案</p>
+          <h2>每个学生都有完整成长记录</h2>
+        </div>
+      </div>
+      <div class="archive-grid">
+        <article>
+          <strong>学生个人页</strong>
+          <p>汇总案例收藏、课堂讨论、历次作业、老师批注与 AI 分析记录。</p>
+        </article>
+        <article>
+          <strong>课程案例包</strong>
+          <p>按教学周、任务书、类型、空间策略生成案例阅读清单。</p>
+        </article>
+        <article>
+          <strong>评图记录</strong>
+          <p>保留每次草图修改意见，支持正图前快速回看问题是否解决。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="caseDialog">
+    <form method="dialog" class="dialog-card" id="caseForm">
+      <button class="close" type="button" value="cancel" aria-label="关闭">×</button>
+      <h3>发布建筑案例</h3>
+      <label>
+        <span>案例名称</span>
+        <input name="title" required placeholder="如：社区图书馆与共享庭院">
+      </label>
+      <label>
+        <span>分类</span>
+        <input name="category" list="caseCategories" required placeholder="可输入新分类，如：展陈空间、乡村更新">
+      </label>
+      <datalist id="caseCategories">
+        <option value="校园"></option>
+        <option value="社区"></option>
+        <option value="更新"></option>
+        <option value="小住宅"></option>
+        <option value="公共文化"></option>
+        <option value="乡村建设"></option>
+        <option value="展陈空间"></option>
+        <option value="交通建筑"></option>
+      </datalist>
+      <label>
+        <span>关键词</span>
+        <input name="tags" placeholder="庭院, 首层开放, 木结构">
+      </label>
+      <label>
+        <span>案例图片</span>
+        <input name="image" type="file" accept="image/*">
+      </label>
+      <label>
+        <span>推荐理由</span>
+        <textarea name="note" rows="4" placeholder="这个案例适合哪一周、哪类设计问题？"></textarea>
+      </label>
+      <button class="primary" value="default">保存案例</button>
+    </form>
+  </dialog>
+
+  <dialog id="uploadDialog">
+    <form method="dialog" class="dialog-card" id="uploadForm">
+      <button class="close" type="button" value="cancel" aria-label="关闭">×</button>
+      <h3>上传作业档案</h3>
+      <label>
+        <span>学生姓名</span>
+        <input name="student" required placeholder="姓名">
+      </label>
+      <label>
+        <span>作业阶段</span>
+        <select name="stage">
+          <option>一草</option>
+          <option>二草</option>
+          <option>三草</option>
+          <option>正图</option>
+          <option>模型照片</option>
+          <option>案例PPT</option>
+        </select>
+      </label>
+      <label>
+        <span>文件</span>
+        <input name="file" type="file" accept="image/*,.pdf,.ppt,.pptx">
+      </label>
+      <label>
+        <span>说明</span>
+        <textarea name="desc" rows="4" placeholder="本轮主要修改了什么？还卡在哪里？"></textarea>
+      </label>
+      <button class="primary" value="default">保存档案</button>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
